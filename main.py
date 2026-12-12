@@ -1,13 +1,16 @@
 from fastapi import FastAPI, UploadFile, File, Form, HTTPException
 from pathlib import Path
+from util.pdf_extractor import extract_text_from_pdf, clean_resume_text
+from llm_ai.llm import (
+    extract_resume_data,
+    extract_job_data
+)
 
 app = FastAPI(
     title="Resume Job Matcher",
     description="API for matching resumes with job descriptions",
     version="1.0.0"
 )
-TEMP_DIR = Path("temp")
-TEMP_DIR.mkdir(exist_ok=True)
 
 @app.get("/")
 def home():
@@ -54,12 +57,15 @@ async def upload_details(
         raise HTTPException(
             status_code=413,
             detail="Resume file must be smaller than 10 MB"
-        )
+        )     
 
-    resume_path = TEMP_DIR / "resume.pdf"
-    resume_path.write_bytes(content)
-    jd_path = TEMP_DIR / "job_description.txt"
-    jd_path.write_text(job_description, encoding="utf-8")
+    
+    raw_text = extract_text_from_pdf(content)
+    cleaned_text = clean_resume_text(raw_text)
+    
+    resume_data = extract_resume_data(cleaned_text)
+
+    job_data = extract_job_data(job_description)
 
     return {
         "success": True,
@@ -68,6 +74,10 @@ async def upload_details(
             "filename": resume.filename,
             "file_type": extension,
             "file_size": len(content),
-            "job_description": job_description
+            "job_description": job_description,
+            "structured_data":{
+                "resume_data":resume_data,
+                "job_data":job_data
+            }
         }
     }
