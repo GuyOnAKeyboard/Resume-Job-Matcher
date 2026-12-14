@@ -5,6 +5,10 @@ from llm_ai.llm import (
     extract_resume_data,
     extract_job_data
 )
+from llm_ai.resume_job_embeddings import (
+    generate_resume_embeddings,
+    generate_job_embeddings
+)
 
 app = FastAPI(
     title="Resume Job Matcher",
@@ -63,9 +67,14 @@ async def upload_details(
     raw_text = extract_text_from_pdf(content)
     cleaned_text = clean_resume_text(raw_text)
     
-    resume_data = extract_resume_data(cleaned_text)
+    resume_result = extract_resume_data(cleaned_text)
+    job_result = extract_job_data(job_description)
 
-    job_data = extract_job_data(job_description)
+    resume_data = resume_result["data"]
+    job_data = job_result["data"]
+    
+    resume_embeddings = generate_resume_embeddings(resume_data)
+    job_embeddings = generate_job_embeddings(job_data)
 
     return {
         "success": True,
@@ -75,9 +84,21 @@ async def upload_details(
             "file_type": extension,
             "file_size": len(content),
             "job_description": job_description,
-            "structured_data":{
-                "resume_data":resume_data,
-                "job_data":job_data
+             "llm_info": {
+                "resume": {
+                    "provider": resume_result["provider"],
+                    "model": resume_result["model"]
+                },
+                "job_description": {
+                    "provider": job_result["provider"],
+                    "model": job_result["model"]
+                }
+            },
+             "structured_data": {
+                "resume_data": resume_data,
+                "job_data": job_data,
+                "resume_embeddings": resume_embeddings,
+                "job_embeddings": job_embeddings
             }
         }
     }

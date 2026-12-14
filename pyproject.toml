@@ -7,11 +7,15 @@ requires-python = ">=3.13"
 dependencies = [
     "fastapi[standard]>=0.166.0",
     "langchain>=1.6.0",
+    "langchain-google-genai>=4.6.0",
     "langchain-ollama>=1.2.0",
+    "numpy>=2.5.5",
     "pydantic>=2.14.4",
     "pymupdf>=2.2",
     "pypdf>=7.3.1",
     "python-docx>=1.2.0",
+    "python-dotenv>=1.2.4",
     "python-multipart>=0.0.34",
+    "sentence-transformers>=6.3.0",
     "uvicorn>=0.56.0",
 ]
