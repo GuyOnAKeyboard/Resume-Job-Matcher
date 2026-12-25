@@ -48,3 +48,25 @@ class JobDescriptionData(BaseModel):
     requirements: list[str] = Field(
         description="Education, qualifications and other job requirements"
     )
+
+
+class MatchAnalysis(BaseModel):
+    overall_assessment: str = Field(
+        description="Qualitatively explain the match score without repeating numeric values"
+    )
+
+    semantic_similarity_analysis: str = Field(
+        description="Qualitatively explain semantic alignment without cosine values or percentages"
+    )
+
+    strengths: list[str] = Field(
+        description="Evidence-based strengths from matched skills and semantic alignment"
+    )
+
+    skill_gaps: list[str] = Field(
+        description="Required skills that are missing, based only on the provided list"
+    )
+
+    suggestions: list[str] = Field(
+        description="Practical suggestions grounded in the missing skills and match data"
+    )
